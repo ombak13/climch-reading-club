@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bibliothèque">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<title>Ma Bibliothèque</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#c8930a;--gb:#fef8e8;--bd:#e8e2d8;--bg:#f3efe9;--w:#fff;--t:#1a1612;--t2:#9a8e82;--t3:#c8bfb5;--serif:'Cormorant Garamond',Georgia,serif;--mono:'Courier Prime',monospace;--sbot:env(safe-area-inset-bottom,0px);--stop:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:-webkit-fill-available}
+body{background:var(--bg);color:var(--t);font-family:var(--serif);min-height:100vh;min-height:-webkit-fill-available;-webkit-font-smoothing:antialiased}
+input,button,select,textarea{font-family:inherit;-webkit-appearance:none;appearance:none}
+#main{max-width:600px;margin:0 auto}
+
+/* HEADER */
+.hdr{background:var(--w);border-bottom:1px solid var(--bd);padding:calc(10px + var(--stop)) 20px 0;position:sticky;top:0;z-index:50}
+.hdr-sub{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.hdr-title{font-family:var(--serif);font-weight:300;font-size:36px;letter-spacing:-.025em;line-height:1;margin-bottom:14px}
+.hdr-title em{font-style:italic;color:var(--g)}
+.stats{display:flex;border-top:1px solid var(--bd);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stat{padding:10px 16px;border-right:1px solid var(--bd);flex-shrink:0}
+.stat-l{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.stat-v{font-family:var(--serif);font-size:19px;color:var(--g)}
+
+/* TABS */
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--w);border-top:1px solid var(--bd);display:flex;padding-bottom:var(--sbot);z-index:100}
+.tbtn{flex:1;border:none;background:none;cursor:pointer;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--mono);font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.tbtn.on{color:var(--g)}
+.ticon{font-size:19px;line-height:1}
+
+/* CONTENT */
+.content{padding:0 20px calc(72px + var(--sbot))}
+
+/* TOOLBAR */
+.toolbar{padding:12px 0;border-bottom:1px solid #ede7dd;display:flex;flex-direction:column;gap:8px}
+.search{background:var(--w);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font-family:var(--mono);font-size:14px;color:var(--t);width:100%;outline:none}
+.search::placeholder{color:var(--t3)}
+.prow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.plabel{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.1em}
+.pill{border:1px solid var(--bd);background:transparent;border-radius:20px;padding:5px 12px;font-family:var(--mono);font-size:9px;letter-spacing:.07em;color:var(--t2);cursor:pointer}
+.pill.on{border-color:var(--g);background:var(--gb);color:var(--g)}
+
+/* BOOK LIST */
+.blist{background:var(--w);border-radius:12px;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
+.brow{border-bottom:1px solid #ede7dd;padding:13px 16px;cursor:pointer}
+.brow:last-child{border-bottom:none}
+.brow:active{background:#faf6f0}
+.bmeta{display:grid;grid-template-columns:1fr 44px 76px;align-items:center;gap:6px}
+.btitle{font-family:var(--serif);font-size:16px;color:var(--t)}
+.bauthor{font-family:var(--serif);font-style:italic;font-size:12px;color:var(--t2);margin-top:2px}
+.bpages{font-family:var(--mono);font-size:9px;color:var(--t3);text-align:right}
+.bright{text-align:right}
+.stars{font-size:12px;letter-spacing:1px}
+.dtext{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px}
+.nbadge{font-family:var(--mono);font-size:7px;color:var(--g);background:var(--gb);border:1px solid #f0d88a;padding:1px 6px;border-radius:3px;margin-left:5px}
+.nnote{font-family:var(--mono);font-size:8px;color:var(--t3);margin-left:5px}
+.xpand{overflow:hidden;max-height:0;transition:max-height .3s ease}
+.xpand.open{max-height:120px}
+.xinner{display:flex;gap:14px;padding:8px 0 4px;border-top:1px solid #f0e8dc;font-family:var(--mono);font-size:8px;color:var(--t2);flex-wrap:wrap}
+.bactions{display:flex;gap:8px;margin-top:10px}
+.bact{flex:1;border:1px solid var(--bd);background:transparent;padding:9px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--t2);border-radius:8px;cursor:pointer}
+.bact.red{border-color:#e8b8a0;color:#9a3a18;background:#fdf0ec}
+
+/* DIST */
+.dcard{background:var(--w);border-radius:12px;border:1px solid var(--bd);padding:18px;margin-top:12px}
+.dlbl{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px}
+.drow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.drl{font-family:var(--mono);font-size:9px;color:var(--g);min-width:20px}
+.drbar{flex:1;height:4px;background:#f0e8dc;border-radius:2px;overflow:hidden}
+.drfill{height:100%;background:var(--g);border-radius:2px}
+.drcount{font-family:var(--mono);font-size:9px;color:var(--t2);min-width:52px;text-align:right}
+
+/* CARDS */
+.card{background:var(--w);border-radius:12px;border:1px solid var(--bd);padding:20px;margin-top:12px}
+.card-gold{border-left:3px solid var(--g)}
+.clbl{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+.ctitle{font-family:var(--serif);font-weight:300;font-style:italic;font-size:32px;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+.cmeta{font-family:var(--mono);font-size:8px;color:var(--t3);margin-bottom:16px}
+.cdesc{font-family:var(--serif);font-size:14px;color:#6a5e4e;line-height:1.8}
+.cnote{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--g);margin-top:10px}
+.ntitle{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--g);margin-bottom:4px}
+.nmeta{font-family:var(--mono);font-size:8px;color:var(--t2);margin-bottom:10px}
+.ndesc{font-family:var(--serif);font-size:13px;color:#7a6e62;line-height:1.7}
+.zrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0e8dc}
+.zrow:last-child{border-bottom:none}
+.zt{font-family:var(--serif);font-style:italic;font-size:13px;color:#6a5e4e}
+.zr{font-family:var(--mono);font-size:9px;color:var(--g)}
+.edit-btn{border:1px solid var(--bd);background:transparent;border-radius:8px;padding:8px 14px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--t2);cursor:pointer;margin-top:12px;display:block;width:100%}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(72px + var(--sbot) + 14px);right:20px;width:52px;height:52px;background:var(--g);color:#fff;border:none;border-radius:50%;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(200,147,10,.35);z-index:40}
+
+/* RECS */
+.rtoggle{display:flex;gap:8px;padding:14px 0 12px;border-bottom:1px solid #ede7dd}
+.rlist{background:var(--w);border-radius:12px;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
+.rrow{padding:14px 16px;border-bottom:1px solid #ede7dd;cursor:pointer}
+.rrow:last-child{border-bottom:none}
+.rrow:active{background:#faf6f0}
+.rtop{display:flex;align-items:flex-start;gap:12px}
+.rnum{font-family:var(--mono);font-size:11px;color:#e0d8cc;min-width:22px;margin-top:3px}
+.rinfo{flex:1}
+.rtitle{font-family:var(--serif);font-size:17px;color:var(--t)}
+.rauthor{font-family:var(--serif);font-style:italic;font-size:12px;color:var(--t2);margin-top:2px}
+.rtag{display:inline-block;font-family:var(--mono);font-size:7px;letter-spacing:.05em;padding:2px 7px;border-radius:3px;border:1px solid;margin-top:4px}
+.rright{text-align:right;flex-shrink:0}
+.rmatch{font-family:var(--serif);font-size:22px;color:var(--g)}
+.rpages{font-family:var(--mono);font-size:8px;color:var(--t3);margin-top:2px}
+.rxpand{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.rxpand.open{max-height:220px}
+.rxinner{padding:10px 16px 14px 34px;background:#faf7f2}
+.rwhy{font-family:var(--serif);font-size:14px;color:#6a5e4e;line-height:1.75;margin-bottom:8px}
+.rcl{font-family:var(--mono);font-size:7px;color:var(--t3);letter-spacing:.12em}
+.rct{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--g)}
+
+/* PROFILE */
+.pgrid{display:grid;grid-template-columns:1fr;gap:12px}
+.adn2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:440px){.adn2{grid-template-columns:1fr}}
+.adnl{font-family:var(--mono);font-size:8px;letter-spacing:.12em;margin-bottom:10px}
+.adni{display:flex;gap:8px;margin-bottom:8px}
+.adntxt{font-family:var(--serif);font-size:13px;color:#6a5e4e;line-height:1.55}
+.arow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.aname{font-family:var(--serif);font-style:italic;font-size:13px;color:#4a3e2e;min-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abar{flex:1;height:3px;background:#f0e8dc;border-radius:2px;overflow:hidden}
+.afill{height:100%;background:var(--g);border-radius:2px}
+.acount{font-family:var(--mono);font-size:9px;color:var(--g);min-width:12px;text-align:right}
+.titem{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0e8dc}
+.titem:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.ttitle{font-family:var(--serif);font-size:14px;margin-bottom:3px}
+.tnote{font-family:var(--serif);font-style:italic;font-size:12px;color:var(--t2);line-height:1.5}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bval{font-family:var(--serif);font-size:20px;color:var(--g);margin-bottom:3px}
+.bsub{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.08em}
+
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s}
+#modal.open{visibility:visible;opacity:1}
+.mo-bg{position:absolute;inset:0;background:rgba(26,22,18,.5)}
+.mo-sheet{position:relative;background:var(--w);width:100%;max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1)}
+#modal.open .mo-sheet{transform:translateY(0)}
+.mo-handle{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:12px auto 0;flex-shrink:0}
+.mo-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.mo-hdr-t{font-family:var(--serif);font-size:17px}
+.mo-x{border:none;background:none;font-size:20px;color:var(--t3);cursor:pointer;padding:4px 6px;line-height:1}
+.mo-ok{border:none;background:var(--g);color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:8px 16px;border-radius:8px;cursor:pointer}
+.mo-body{padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;padding-bottom:calc(20px + var(--sbot))}
+.fg{margin-bottom:16px}
+.fl{display:block;font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:6px}
+.fi{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-family:var(--serif);font-size:16px;color:var(--t);outline:none;-webkit-appearance:none}
+.fi::placeholder{color:var(--t3)}
+.fsel{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-family:var(--serif);font-size:16px;color:var(--t);outline:none;-webkit-appearance:none}
+.spick{display:flex;gap:10px}
+.spick span{font-size:30px;cursor:pointer;user-select:none;transition:color .1s}
+.fdel{width:100%;background:#fdf0ec;border:1px solid #e8b8a0;color:#9a3a18;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:13px;border-radius:10px;cursor:pointer;margin-top:8px}
+.fchk-row{display:flex;align-items:center;gap:10px;cursor:pointer}
+.fchk{width:20px;height:20px;accent-color:var(--g);cursor:pointer;flex-shrink:0}
+.fchk-label{font-family:var(--serif);font-size:15px;color:var(--t)}
+</style>
+</head>
+<body>
+<div id="main"></div>
+
+<div id="modal">
+  <div class="mo-bg" id="moBg"></div>
+  <div class="mo-sheet">
+    <div class="mo-handle"></div>
+    <div class="mo-hdr">
+      <button class="mo-x" id="moX">✕</button>
+      <span class="mo-hdr-t" id="moTitle">Ajouter</span>
+      <button class="mo-ok" id="moOk">Enregistrer</button>
+    </div>
+    <div class="mo-body" id="moBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DEFAULT DATA
+============================================================ */
+const DL=[
+  {id:1,t:"Amok",a:"Stefan Zweig",g:"Nouvelle",r:5,d:"",p:100},
+  {id:2,t:"Lettre d'une inconnue",a:"Stefan Zweig",g:"Nouvelle",r:5,d:"",p:100},
+  {id:3,t:"Le Joueur d'échecs",a:"Stefan Zweig",g:"Nouvelle",r:5,d:"",p:90},
+  {id:4,t:"Vingt-quatre heures de la vie d'une femme",a:"Stefan Zweig",g:"Nouvelle",r:5,d:"05/2025",p:100},
+  {id:5,t:"Les Carnets du sous-sol",a:"Fiodor Dostoïevski",g:"Roman",r:5,d:"11/2024",p:130},
+  {id:6,t:"Les Nuits blanches",a:"Fiodor Dostoïevski",g:"Nouvelle",r:5,d:"",p:100},
+  {id:7,t:"Le Naufrage des civilisations",a:"Amin Maalouf",g:"Essai",r:5,d:"01/2024",p:280},
+  {id:8,t:"Samarcande",a:"Amin Maalouf",g:"Roman historique",r:5,d:"10/2025",p:320},
+  {id:9,t:"Léon l'Africain",a:"Amin Maalouf",g:"Roman historique",r:5,d:"",p:350},
+  {id:10,t:"Extension du domaine de la lutte",a:"Michel Houellebecq",g:"Roman",r:5,d:"03/2025",p:156},
+  {id:11,t:"Soumission",a:"Michel Houellebecq",g:"Roman",r:5,d:"",p:300},
+  {id:12,t:"La Carte et le territoire",a:"Michel Houellebecq",g:"Roman",r:5,d:"",p:430},
+  {id:13,t:"Plateforme",a:"Michel Houellebecq",g:"Roman",r:3,d:"",p:370},
+  {id:14,t:"Les Particules élémentaires",a:"Michel Houellebecq",g:"Roman",r:0,d:"",p:394,n:"Non noté"},
+  {id:15,t:"L'Armée des ombres",a:"Joseph Kessel",g:"Roman historique",r:5,d:"12/2025",p:250},
+  {id:16,t:"Mon traître",a:"Sorj Chalandon",g:"Roman",r:5,d:"01/2026",p:220},
+  {id:17,t:"Chronique d'une mort annoncée",a:"Gabriel Garcia Marquez",g:"Roman",r:5,d:"02/2026",p:120},
+  {id:18,t:"La Chambre des officiers",a:"Marc Dugain",g:"Roman",r:5,d:"05/2025",p:180},
+  {id:19,t:"La Condition humaine",a:"André Malraux",g:"Roman",r:4,d:"09/2024",p:400},
+  {id:20,t:"Voyage au bout de la nuit",a:"Louis-Ferdinand Céline",g:"Roman",r:5,d:"",p:500},
+  {id:21,t:"Guerre",a:"Louis-Ferdinand Céline",g:"Roman",r:4,d:"",p:144},
+  {id:22,t:"La Perfection du tir",a:"Yasmina Khadra",g:"Roman",r:5,d:"",p:150},
+  {id:23,t:"Chien blanc",a:"Romain Gary",g:"Roman",r:5,d:"",p:215},
+  {id:24,t:"Des souris et des hommes",a:"John Steinbeck",g:"Roman",r:5,d:"",p:150},
+  {id:25,t:"Ils étaient dix",a:"Agatha Christie",g:"Polar",r:5,d:"",p:250},
+  {id:26,t:"L'Étranger",a:"Albert Camus",g:"Roman",r:3.5,d:"",p:125},
+  {id:27,t:"Le Petit Prince",a:"Antoine de Saint-Exupéry",g:"Conte",r:5,d:"",p:96},
+  {id:28,t:"Le Dernier Jour d'un condamné",a:"Victor Hugo",g:"Roman",r:3.5,d:"",p:110},
+  {id:29,t:"Le Colonel Chabert",a:"Honoré de Balzac",g:"Roman",r:4,d:"04/2025",p:120},
+  {id:30,t:"La Métamorphose",a:"Franz Kafka",g:"Nouvelle",r:3.5,d:"02/2025",p:100},
+  {id:31,t:"Lettre au père",a:"Franz Kafka",g:"Essai",r:2.5,d:"03/2025",p:80},
+  {id:32,t:"Boule de Suif — La Maison Tellier",a:"Guy de Maupassant",g:"Nouvelles",r:3.5,d:"07/2025",p:160},
+  {id:33,t:"Un cœur simple",a:"Gustave Flaubert",g:"Nouvelle",r:2.5,d:"",p:60},
+  {id:34,t:"Voyage de noces",a:"Patrick Modiano",g:"Roman",r:2.5,d:"",p:120},
+  {id:35,t:"Dora Bruder",a:"Patrick Modiano",g:"Roman",r:2.5,d:"",p:130},
+  {id:36,t:"Les Dieux ont soif",a:"Anatole France",g:"Roman",r:2,d:"11/2025",p:320},
+  {id:37,t:"Le Vieil homme et la mer",a:"Ernest Hemingway",g:"Roman",r:5,d:"",p:130},
+  {id:38,t:"Le Siècle des lumières",a:"Alejo Carpentier",g:"Roman",r:3.5,d:"",p:380},
+  {id:39,t:"99 francs",a:"Frédéric Beigbeder",g:"Roman",r:4,d:"",p:280},
+  {id:40,t:"Vacances dans le coma",a:"Frédéric Beigbeder",g:"Roman",r:4,d:"",p:200},
+  {id:41,t:"Au secours pardon",a:"Frédéric Beigbeder",g:"Roman",r:4,d:"",p:320},
+  {id:42,t:"Ibiza a beaucoup changé",a:"Frédéric Beigbeder",g:"Roman",r:4,d:"",p:200},
+  {id:43,t:"L'Adversaire",a:"Emmanuel Carrère",g:"Roman",r:5,d:"05/2026",p:215,isNew:true},
+];
+const DC={title:"Le Monde d'hier",author:"Stefan Zweig",pages:512,progress:20,paused:true,note:"En pause à 20%. Reprendre vers 25% — les portraits de Rilke, Rodin, Freud."};
+const GENRES=["Roman","Nouvelle","Nouvelles","Roman historique","Essai","Polar","Conte","Biographie","Autofiction","Autre"];
+const RS=[
+  {n:"01",t:"La Vie devant soi",a:"Romain Gary",p:240,m:97,tag:"Mon pari #1",tc:"amber",why:"Après Chien blanc (5★), c'est encore au-dessus. Un petit garçon arabe élevé par Madame Rosa, vieille prostituée juive rescapée des camps. Gary a gagné le Goncourt deux fois avec deux identités différentes.",con:"Chien blanc × Garcia Marquez"},
+  {n:"02",t:"La Chute",a:"Albert Camus",p:150,m:95,tag:"Coup sûr",tc:"amber",why:"Le Camus le plus dostoïevskien. Un avocat brillant confesse lentement sa lâcheté morale à un inconnu dans un bar d'Amsterdam. L'Étranger est de la jeunesse — La Chute est le chef-d'œuvre adulte.",con:"Dostoïevski × Camus"},
+  {n:"03",t:"Le Quatrième Mur",a:"Sorj Chalandon",p:220,m:94,tag:"Suite naturelle",tc:"teal",why:"Monter Antigone à Beyrouth pendant la guerre civile avec des combattants comme acteurs. Chef-d'œuvre de l'auteur de Mon traître. Prix Médicis 2013.",con:"Mon traître × Maalouf Liban"},
+  {n:"04",t:"Sukkwan Island",a:"David Vann",p:200,m:94,tag:"Cadeau à lire",tc:"rust",why:"Un père emmène son fils de 13 ans vivre isolés en Alaska. Prose héritière d'Hemingway — froide, économique, implacable. Prix Médicis étranger 2010.",con:"Hemingway × Dostoïevski"},
+  {n:"05",t:"Si c'est un homme",a:"Primo Levi",p:215,m:91,tag:"Indispensable",tc:"brown",why:"Auschwitz raconté avec la précision d'un scientifique — pas un cri, une observation froide. Le pendant absolu de L'Armée des ombres et La Chambre des officiers.",con:"Kessel × Dugain — version ultime"},
+  {n:"06",t:"La Nuit",a:"Elie Wiesel",p:130,m:89,tag:"Court, dévastateur",tc:"rust",why:"Là où Primo Levi observe, Wiesel hurle intérieurement. Un adolescent déporté avec son père. La destruction de la foi en 130 pages. Prix Nobel 1986.",con:"Armée des ombres × Dugain"},
+  {n:"07",t:"La Légende du saint buveur",a:"Joseph Roth",p:80,m:88,tag:"Ce soir",tc:"teal",why:"Meilleur ami de Zweig. Son dernier texte, écrit en exil à Paris mourant d'alcoolisme. Une fable sur la grâce et l'échec — moins de deux heures.",con:"Zweig × Le Monde d'hier"},
+  {n:"08",t:"Le Procès",a:"Franz Kafka",p:230,m:85,tag:"Le vrai Kafka",tc:"brown",why:"La Métamorphose est un exercice de style. Le Procès est une vision du monde entière. Josef K. arrêté sans raison. Le livre qui a inventé l'adjectif kafkaïen.",con:"Kafka × Dostoïevski"},
+  {n:"09",t:"Les Hirondelles de Kaboul",a:"Yasmina Khadra",p:170,m:86,tag:"Dans ta lignée",tc:"teal",why:"Après La Perfection du tir (5★). L'Afghanistan des Talibans, deux couples, une exécution. La même économie de style, par le même auteur.",con:"La Perfection du tir — même auteur"},
+  {n:"10",t:"Une vie",a:"Guy de Maupassant",p:220,m:80,tag:"Pari",tc:"brown",why:"Le seul vrai roman de Maupassant. Flaubert lui a dit tu as fait un Madame Bovary. L'histoire d'une femme qui voit ses illusions s'effondrer une à une.",con:"Flaubert × Balzac"},
+];
+const RL=[
+  {n:"A",t:"La Promesse de l'Aube",a:"Romain Gary",p:300,m:96,tag:"Chef-d'œuvre",tc:"amber",why:"Après Chien blanc (5★), le livre le plus personnel de Gary. L'histoire de sa mère, de son enfance entre Wilno et Nice, de la guerre et de la gloire. Drôle, déchirant, habité.",con:"Chien blanc × Kessel"},
+  {n:"B",t:"Cent ans de solitude",a:"Gabriel Garcia Marquez",p:450,m:94,tag:"Suite logique",tc:"amber",why:"Chronique d'une mort annoncée t'a mis 5★. Cent ans de solitude est l'œuvre totale — la saga des Buendía sur sept générations, le réalisme magique dans toute sa puissance.",con:"Chronique × Amérique latine"},
+  {n:"C",t:"Retour à Killybegs",a:"Sorj Chalandon",p:280,m:93,tag:"Suite directe",tc:"teal",why:"Le pendant de Mon traître (5★) — raconté du point de vue du traître lui-même. Chalandon à son sommet narratif.",con:"Mon traître — même univers"},
+  {n:"D",t:"La Marche de Radetzky",a:"Joseph Roth",p:300,m:91,tag:"Pendant du Monde d'hier",tc:"teal",why:"Roth était le meilleur ami de Zweig. La version fictionnelle du Monde d'hier — la nostalgie d'un empire qui s'effondre, trois générations d'une famille autrichienne.",con:"Zweig × Le Monde d'hier"},
+  {n:"E",t:"Vie et Destin",a:"Vassili Grossman",p:900,m:89,tag:"Le grand projet",tc:"rust",why:"Stalingrad de l'intérieur, comparaison nazisme/stalinisme. L'URSS a saisi les manuscrits. Kessel + Dostoïevski + Maalouf en un seul livre.",con:"Kessel × Dostoïevski × Maalouf"},
+];
+const TS={amber:{c:"#92660a",bg:"#fef8e8",bd:"#f0d88a"},teal:{c:"#1a6b5a",bg:"#eaf7f4",bd:"#a8ddd4"},brown:{c:"#7a4a28",bg:"#fdf3ec",bd:"#e8c8a8"},rust:{c:"#9a3a18",bg:"#fdf0ec",bd:"#e8b8a0"}};
+
+/* ============================================================
+   STORAGE
+============================================================ */
+function loadLib(){try{const s=localStorage.getItem('bl');return s?JSON.parse(s):DL.map(b=>({...b}));}catch(e){return DL.map(b=>({...b}));}}
+function loadCur(){try{const s=localStorage.getItem('bc');return s?JSON.parse(s):{...DC};}catch(e){return{...DC};}}
+let LIB=loadLib();
+let CUR=loadCur();
+function saveLib(){try{localStorage.setItem('bl',JSON.stringify(LIB));}catch(e){}}
+function saveCur(){try{localStorage.setItem('bc',JSON.stringify(CUR));}catch(e){}}
+
+/* ============================================================
+   STATE
+============================================================ */
+const st={tab:0,q:'',minR:0,sort:'author',rLen:'short'};
+
+/* ============================================================
+   MODAL
+============================================================ */
+let fRating=5,editId=null,mMode=null;
+
+function openModal(mode,id){
+  mMode=mode; editId=id||null;
+  const b=id?LIB.find(x=>x.id===id):null;
+  document.getElementById('moTitle').textContent=mode==='add'?'Ajouter un livre':mode==='edit'?'Modifier':mode==='current'?'Lecture en cours':'';
+  document.getElementById('moBody').innerHTML=mode==='current'?curForm():bookForm(b);
+  fRating=b?b.r:5;
+  updateSP(fRating);
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');mMode=null;editId=null;}
+
+function bookForm(b){
+  const gs=GENRES.map(g=>`<option value="${g}"${b&&b.g===g?' selected':''}>${g}</option>`).join('');
+  return`<div class="fg"><label class="fl">Titre *</label><input class="fi" id="fT" placeholder="Titre du livre" value="${b?b.t.replace(/"/g,'&quot;'):''}"></div>
+<div class="fg"><label class="fl">Auteur *</label><input class="fi" id="fA" placeholder="Prénom Nom" value="${b?b.a.replace(/"/g,'&quot;'):''}"></div>
+<div class="fg"><label class="fl">Genre</label><select class="fsel" id="fG">${gs}</select></div>
+<div class="fg"><label class="fl">Pages</label><input class="fi" id="fP" type="number" placeholder="Nombre de pages" value="${b?b.p:''}"></div>
+<div class="fg"><label class="fl">Date de lecture</label><input class="fi" id="fD" placeholder="MM/AAAA (optionnel)" value="${b?b.d:''}"></div>
+<div class="fg"><label class="fl">Note</label><div class="spick" id="spick"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div></div>
+${b?`<button class="fdel" id="fDel">Supprimer ce livre</button>`:''}`;
+}
+
+function curForm(){
+  return`<div class="fg"><label class="fl">Titre</label><input class="fi" id="cT" value="${CUR.title.replace(/"/g,'&quot;')}"></div>
+<div class="fg"><label class="fl">Auteur</label><input class="fi" id="cA" value="${CUR.author.replace(/"/g,'&quot;')}"></div>
+<div class="fg"><label class="fl">Pages totales</label><input class="fi" id="cP" type="number" value="${CUR.pages}"></div>
+<div class="fg"><label class="fl">Progression (%)</label><input class="fi" id="cPr" type="number" min="0" max="100" value="${CUR.progress||0}"></div>
+<div class="fg"><label class="fchk-row"><input type="checkbox" class="fchk" id="cPa" ${CUR.paused?'checked':''}><span class="fchk-label">Lecture en pause</span></label></div>
+<div class="fg"><label class="fl">Note personnelle</label><input class="fi" id="cN" placeholder="Contexte, point de reprise..." value="${(CUR.note||'').replace(/"/g,'&quot;')}"></div>`;
+}
+
+function updateSP(r){
+  fRating=r;
+  document.querySelectorAll('#spick span').forEach((s,i)=>{s.style.color=i<r?'#c8930a':'#ddd4c8';});
+}
+
+function bindModal(){
+  document.getElementById('moX').onclick=closeModal;
+  document.getElementById('moBg').onclick=closeModal;
+  document.getElementById('moOk').onclick=()=>{
+    if(mMode==='current')saveCurrent2();
+    else saveBook();
+  };
+  document.querySelectorAll('#spick span').forEach((s,i)=>{s.onclick=()=>updateSP(i+1);});
+  const fd=document.getElementById('fDel');
+  if(fd)fd.onclick=delBook;
+}
+
+function saveBook(){
+  const t=(document.getElementById('fT').value||'').trim();
+  const a=(document.getElementById('fA').value||'').trim();
+  if(!t||!a){alert('Titre et auteur requis.');return;}
+  const book={
+    id:editId||(LIB.length?Math.max(...LIB.map(b=>b.id))+1:1),
+    t,a,
+    g:document.getElementById('fG').value,
+    p:parseInt(document.getElementById('fP').value)||0,
+    d:(document.getElementById('fD').value||'').trim(),
+    r:fRating
+  };
+  if(editId){const i=LIB.findIndex(b=>b.id===editId);if(i!==-1)LIB[i]=book;}
+  else{book.isNew=true;LIB.push(book);}
+  saveLib();closeModal();render();
+}
+
+function delBook(){
+  if(!confirm('Supprimer ce livre ?'))return;
+  LIB=LIB.filter(b=>b.id!==editId);
+  saveLib();closeModal();render();
+}
+
+function saveCurrent2(){
+  CUR={
+    title:(document.getElementById('cT').value||'').trim()||CUR.title,
+    author:(document.getElementById('cA').value||'').trim()||CUR.author,
+    pages:parseInt(document.getElementById('cP').value)||CUR.pages,
+    progress:Math.min(100,Math.max(0,parseInt(document.getElementById('cPr').value)||0)),
+    paused:document.getElementById('cPa').checked,
+    note:(document.getElementById('cN').value||'').trim()
+  };
+  saveCur();closeModal();render();
+}
+
+/* ============================================================
+   HELPERS
+============================================================ */
+function stars(r){
+  if(!r&&r!==0)return'<span style="font-family:var(--mono);font-size:9px;color:#ddd4c8">—</span>';
+  if(r===0)return'<span style="font-family:var(--mono);font-size:9px;color:var(--t3)">non noté</span>';
+  return'<span class="stars">'+[1,2,3,4,5].map(i=>`<span style="color:${i<=Math.floor(r)?'#c8930a':i-.5<=r?'#c8930a88':'#ddd4c8'}">★</span>`).join('')+'</span>';
+}
+
+function filt(){
+  const q=st.q.toLowerCase();
+  return LIB
+    .filter(b=>(b.t.toLowerCase().includes(q)||b.a.toLowerCase().includes(q))&&(st.minR===0||b.r>=st.minR))
+    .sort((a,b)=>{
+      if(st.sort==='rating')return(b.r||0)-(a.r||0);
+      if(st.sort==='date')return(b.d||'0').localeCompare(a.d||'0');
+      return a.a.localeCompare(b.a);
+    });
+}
+
+function cstats(){
+  const rated=LIB.filter(b=>b.r>0);
+  const avg=rated.length?rated.reduce((s,b)=>s+b.r,0)/rated.length:0;
+  const five=LIB.filter(b=>b.r===5).length;
+  const ac={};LIB.forEach(b=>{ac[b.a]=(ac[b.a]||0)+1;});
+  const top=Object.entries(ac).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return{avg:avg.toFixed(1),total:LIB.length,five,top,maxC:top.length?top[0][1]:1};
+}
+
+/* ============================================================
+   RENDERS
+============================================================ */
+function hdr(){
+  const s=cstats();
+  return`<div class="hdr">
+<div class="hdr-sub">Bibliothèque personnelle · 2026</div>
+<div class="hdr-title">Ma <em>Bibliothèque</em></div>
+<div class="stats">
+  <div class="stat"><div class="stat-l">Lus</div><div class="stat-v">${s.total}</div></div>
+  <div class="stat"><div class="stat-l">Note moy.</div><div class="stat-v">${s.avg}★</div></div>
+  <div class="stat"><div class="stat-l">5 étoiles</div><div class="stat-v">${s.five}</div></div>
+  <div class="stat"><div class="stat-l">En cours</div><div class="stat-v" style="font-size:13px;padding-top:4px">${CUR.title.split(' ').slice(0,3).join(' ')}…</div></div>
+</div>
+</div>`;
+}
+
+function tabBar(){
+  const icons=['📚','📖','✨','👤'];
+  const labels=['Biblio','En cours','Reco','Profil'];
+  return`<div class="tabs">${labels.map((l,i)=>`<button class="tbtn${st.tab===i?' on':''}" data-tab="${i}"><span class="ticon">${icons[i]}</span>${l}</button>`).join('')}</div>`;
+}
+
+function libTab(){
+  const books=filt();
+  const s=cstats();
+  const dist=[[5,'5★'],[4,'4★'],[3,'3★'],[2,'2★']].map(([r,l])=>{
+    const c=LIB.filter(b=>r===5?b.r===5:r===4?b.r>=3.5&&b.r<5:r===3?b.r>=2.5&&b.r<3.5:b.r>0&&b.r<2.5).length;
+    return`<div class="drow"><span class="drl">${l}</span><div class="drbar"><div class="drfill" style="width:${Math.round(c/LIB.length*100)}%"></div></div><span class="drcount">${c} (${Math.round(c/LIB.length*100)}%)</span></div>`;
+  }).join('');
+  const rows=books.map(b=>`<div class="brow" data-bid="${b.id}">
+<div class="bmeta">
+  <div><div style="display:flex;align-items:center;flex-wrap:wrap"><span class="btitle">${b.t}</span>${b.isNew?'<span class="nbadge">NOUVEAU</span>':''}${b.n?`<span class="nnote">${b.n}</span>`:''}</div><div class="bauthor">${b.a}</div></div>
+  <span class="bpages">${b.p}p</span>
+  <div class="bright">${stars(b.r)}${b.d?`<div class="dtext">${b.d}</div>`:''}</div>
+</div>
+<div class="xpand" id="bx${b.id}">
+  <div class="xinner"><span style="color:var(--t3)">GENRE&nbsp;</span>${b.g}&nbsp;&nbsp;<span style="color:var(--t3)">PAGES&nbsp;</span>${b.p}${b.d?`&nbsp;&nbsp;<span style="color:var(--t3)">LU&nbsp;</span>${b.d}`:''}</div>
+  <div class="bactions">
+    <button class="bact" data-edit="${b.id}">✏️ Modifier</button>
+    <button class="bact red" data-del="${b.id}">🗑 Supprimer</button>
+  </div>
+</div>
+</div>`).join('');
+  return`<div class="toolbar">
+<input class="search" id="si" placeholder="Titre ou auteur…" value="${st.q.replace(/"/g,'&quot;')}">
+<div class="prow">${[['Tous',0],['3★+',3],['4★+',4],['5★',5]].map(([l,r])=>`<button class="pill${st.minR===r?' on':''}" data-minr="${r}">${l}</button>`).join('')}</div>
+<div class="prow"><span class="plabel">TRIER</span>${[['author','Auteur'],['rating','Note'],['date','Date']].map(([v,l])=>`<button class="pill${st.sort===v?' on':''}" data-sort="${v}">${l}</button>`).join('')}<span style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--t3)">${books.length} titre${books.length>1?'s':''}</span></div>
+</div>
+<div class="blist">${rows||'<div style="padding:24px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--t3)">Aucun résultat</div>'}</div>
+<div class="dcard"><div class="dlbl">Distribution des notes</div>${dist}</div>
+<button class="fab" id="fabAdd">+</button>`;
+}
+
+function readTab(){
+  const pct=CUR.progress||0;
+  return`<div class="card card-gold" style="margin-top:16px">
+<div style="font-family:var(--mono);font-size:8px;color:var(--g);letter-spacing:.2em;margin-bottom:10px">${CUR.paused?'⏸ EN PAUSE':'● EN COURS DE LECTURE'}</div>
+<div style="font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:.15em;margin-bottom:8px">${CUR.author.toUpperCase()} · ${CUR.pages} PAGES</div>
+<div class="ctitle">${CUR.title}</div>
+<div class="cmeta">${pct}% lu</div>
+<div style="height:4px;background:#f0e8dc;border-radius:2px;overflow:hidden;margin-bottom:16px"><div style="height:100%;width:${pct}%;background:var(--g);border-radius:2px"></div></div>
+${CUR.note?`<div class="cnote">${CUR.note}</div>`:''}
+<button class="edit-btn" id="btnCur">✏️ Modifier la lecture en cours</button>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="clbl">En parallèle · En cours</div>
+<div class="ntitle">La Vie devant soi</div>
+<div class="nmeta">Romain Gary · 240 pages</div>
+<div class="ndesc">Pour recharger après L'Adversaire. Chaud, drôle, déchirant. À lire avant Sukkwan Island.</div>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="clbl">Ensuite · Cadeau offert</div>
+<div class="ntitle">Sukkwan Island</div>
+<div class="nmeta">David Vann · ~200 pages · Prix Médicis étranger 2010</div>
+<div class="ndesc">Un père et son fils isolés en Alaska. Prose héritière d'Hemingway — froide, implacable. À lire seul, d'une traite.</div>
+</div>
+<div class="card" style="margin-top:10px">
+<div class="clbl">Vos Zweig déjà lus</div>
+${[['Amok','5★'],['Lettre d\'une inconnue','5★'],['Le Joueur d\'échecs','5★'],['24h de la vie d\'une femme','5★']].map(([t,r])=>`<div class="zrow"><span class="zt">${t}</span><span class="zr">${r}</span></div>`).join('')}
+</div>`;
+}
+
+function recTab(){
+  const recs=st.rLen==='short'?RS:RL;
+  const s=cstats();
+  const rows=recs.map(rec=>{
+    const ts=TS[rec.tc]||TS.amber;
+    return`<div class="rrow" data-rid="${rec.n}">
+<div class="rtop"><span class="rnum">${rec.n}</span>
+<div class="rinfo"><div class="rtitle">${rec.t}</div><div class="rauthor">${rec.a}</div><span class="rtag" style="color:${ts.c};background:${ts.bg};border-color:${ts.bd}">${rec.tag}</span></div>
+<div class="rright"><div class="rmatch">${rec.m}%</div><div class="rpages">${rec.p}p</div></div></div>
+<div class="rxpand" id="rx${rec.n}"><div class="rxinner"><div class="rwhy">${rec.why}</div><span class="rcl">CONNEXION · </span><span class="rct">${rec.con}</span></div></div>
+</div>`;
+  }).join('');
+  return`<div class="rtoggle">
+<button class="pill${st.rLen==='short'?' on':''}" data-rlen="short" style="padding:6px 14px">&lt;250p · rapides</button>
+<button class="pill${st.rLen==='long'?' on':''}" data-rlen="long" style="padding:6px 14px">&gt;250p · formats</button>
+<span style="margin-left:auto;font-family:var(--mono);font-size:8px;color:var(--t3);align-self:center">${s.total} lectures</span>
+</div>
+<div class="rlist">${rows}</div>`;
+}
+
+function profTab(){
+  const s=cstats();
+  const abars=s.top.map(([a,c])=>`<div class="arow"><span class="aname">${a.split(' ').slice(-1)[0]}</span><div class="abar"><div class="afill" style="width:${Math.round(c/s.maxC*100)}%"></div></div><span class="acount">${c}</span></div>`).join('');
+  return`<div class="pgrid" style="margin-top:16px">
+<div class="card">
+<div class="clbl">ADN littéraire</div>
+<div class="adn2">
+<div><div class="adnl" style="color:#1a6b5a">✓ CE QUI VOUS DÉFINIT</div>${['Profondeur psychologique + enjeux moraux','Récits de guerre et résistance','Prose froide et lucide à la Houellebecq','La novella bat souvent le roman fleuve'].map(i=>`<div class="adni"><span style="color:#1a6b5a;font-size:9px;margin-top:4px;flex-shrink:0">▸</span><span class="adntxt">${i}</span></div>`).join('')}</div>
+<div><div class="adnl" style="color:#9a3a18">✗ CE QUI NE PREND PAS</div>${['Impressionnisme sans tension (Modiano 2.5★)','Digression encyclopédique (Anatole France 2★)','Réalisme plat sans obscurité (Flaubert 2.5★)','Provocation formelle sans fond (Plateforme 3★)'].map(i=>`<div class="adni"><span style="color:#9a3a18;font-size:9px;margin-top:4px;flex-shrink:0">▸</span><span class="adntxt">${i}</span></div>`).join('')}</div>
+</div></div>
+<div class="card"><div class="clbl">Top auteurs</div>${abars}</div>
+<div class="card"><div class="clbl">Territoires en ouverture</div>${[['Littérature latino-américaine','Chronique 5★ → prêt pour Cent ans de solitude'],['Prose américaine courte','Vann, Hemingway 5★ → Carver, Faulkner'],['Autofiction contemporaine','Carrère découvert → explorer la suite'],['Europe centrale','Zweig × Kafka × Roth — un continent à creuser']].map(([t,n])=>`<div class="titem"><div class="ttitle">${t}</div><div class="tnote">${n}</div></div>`).join('')}</div>
+<div class="card"><div class="clbl">Bilan & rythme</div><div class="bgrid">${[[`~1.5/mois`,'Depuis janv. 2024'],[`${s.five} coups de cœur`,`${Math.round(s.five/s.total*100)}% des lectures`],['4 Zweig lus','Auteur de prédilection'],['5 Houellebecq','Le plus représenté']].map(([v,sub])=>`<div><div class="bval">${v}</div><div class="bsub">${sub}</div></div>`).join('')}</div></div>
+</div>`;
+}
+
+/* ============================================================
+   RENDER & BIND
+============================================================ */
+function render(){
+  const views=[libTab,readTab,recTab,profTab];
+  document.getElementById('main').innerHTML=hdr()+`<div class="content">${views[st.tab]()}</div>`+tabBar();
+  bind();
+  bindModal();
+}
+
+function bind(){
+  // Tabs
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{st.tab=+b.dataset.tab;render();}));
+  // Search
+  const si=document.getElementById('si');
+  if(si){
+    si.addEventListener('input',e=>{st.q=e.target.value;st.tab=0;renderList();});
+    si.addEventListener('focus',()=>si.scrollIntoView({behavior:'smooth',block:'center'}));
+  }
+  // Filters
+  document.querySelectorAll('[data-minr]').forEach(b=>b.addEventListener('click',()=>{st.minR=+b.dataset.minr;renderList();}));
+  document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{st.sort=b.dataset.sort;renderList();}));
+  // Book expand
+  document.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
+    const id=+b.dataset.bid;
+    const el=document.getElementById('bx'+id);
+    if(!el)return;
+    const wasOpen=el.classList.contains('open');
+    document.querySelectorAll('.xpand.open').forEach(x=>x.classList.remove('open'));
+    if(!wasOpen)el.classList.add('open');
+  }));
+  // Book edit/del (stop propagation so expand doesn't toggle)
+  document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openModal('edit',+b.dataset.edit);bindModal();}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();
+    editId=+b.dataset.del;
+    if(!confirm('Supprimer ce livre ?'))return;
+    LIB=LIB.filter(x=>x.id!==editId);
+    saveLib();render();
+  }));
+  // FAB
+  const fab=document.getElementById('fabAdd');
+  if(fab)fab.addEventListener('click',()=>{openModal('add');bindModal();});
+  // En cours edit
+  const btnCur=document.getElementById('btnCur');
+  if(btnCur)btnCur.addEventListener('click',()=>{openModal('current');bindModal();});
+  // Rec expand
+  document.querySelectorAll('[data-rid]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.rid;
+    const el=document.getElementById('rx'+id);
+    if(!el)return;
+    const wasOpen=el.classList.contains('open');
+    document.querySelectorAll('.rxpand.open').forEach(x=>x.classList.remove('open'));
+    if(!wasOpen)el.classList.add('open');
+  }));
+  // Rec toggle
+  document.querySelectorAll('[data-rlen]').forEach(b=>b.addEventListener('click',()=>{st.rLen=b.dataset.rlen;render();}));
+}
+
+// Partial re-render for search/filter (avoids full page refresh)
+function renderList(){
+  const books=filt();
+  const blistEl=document.querySelector('.blist');
+  const countEl=document.querySelector('.prow:last-child span:last-child');
+  if(!blistEl)return;
+  blistEl.innerHTML=books.map(b=>`<div class="brow" data-bid="${b.id}">
+<div class="bmeta">
+  <div><div style="display:flex;align-items:center;flex-wrap:wrap"><span class="btitle">${b.t}</span>${b.isNew?'<span class="nbadge">NOUVEAU</span>':''}${b.n?`<span class="nnote">${b.n}</span>`:''}</div><div class="bauthor">${b.a}</div></div>
+  <span class="bpages">${b.p}p</span>
+  <div class="bright">${stars(b.r)}${b.d?`<div class="dtext">${b.d}</div>`:''}</div>
+</div>
+<div class="xpand" id="bx${b.id}">
+  <div class="xinner"><span style="color:var(--t3)">GENRE&nbsp;</span>${b.g}&nbsp;&nbsp;<span style="color:var(--t3)">PAGES&nbsp;</span>${b.p}${b.d?`&nbsp;&nbsp;<span style="color:var(--t3)">LU&nbsp;</span>${b.d}`:''}</div>
+  <div class="bactions">
+    <button class="bact" data-edit="${b.id}">✏️ Modifier</button>
+    <button class="bact red" data-del="${b.id}">🗑 Supprimer</button>
+  </div>
+</div>
+</div>`).join('')||'<div style="padding:24px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--t3)">Aucun résultat</div>';
+  if(countEl)countEl.textContent=`${books.length} titre${books.length>1?'s':''}`;
+  // Re-bind new rows
+  document.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
+    const id=+b.dataset.bid;const el=document.getElementById('bx'+id);
+    if(!el)return;
+    const wasOpen=el.classList.contains('open');
+    document.querySelectorAll('.xpand.open').forEach(x=>x.classList.remove('open'));
+    if(!wasOpen)el.classList.add('open');
+  }));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openModal('edit',+b.dataset.edit);bindModal();}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();editId=+b.dataset.del;
+    if(!confirm('Supprimer ce livre ?'))return;
+    LIB=LIB.filter(x=>x.id!==editId);saveLib();render();
+  }));
+  // Update pill active states
+  document.querySelectorAll('[data-minr]').forEach(b=>b.classList.toggle('on',+b.dataset.minr===st.minR));
+  document.querySelectorAll('[data-sort]').forEach(b=>b.classList.toggle('on',b.dataset.sort===st.sort));
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
